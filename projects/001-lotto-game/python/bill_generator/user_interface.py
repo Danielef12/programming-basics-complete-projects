@@ -60,3 +60,21 @@ class UserInterface:
 
         """
         print(bill)
+
+    @staticmethod
+    def print_winning_bill(results: list[dict]) -> None:
+        """Prints winning check results for all bills"""
+        print("\nChecking Winning Bills Numbers...\n")
+
+        for r in results:
+            index, bill =r["index"], r["bill"]
+            if r["is_winner"]:
+                print(
+                    f"Bill {index + 1} WINNER!"
+                    f"\nGiocata: {bill.giocata}"
+                    f"\nRuota: {bill.ruota}"
+                    f"\nNumbers played: {bill.numbers}"
+                    f"\nWinning numbers: {r['winning_numbers']}\n"
+                )
+            else:
+                print(f"Bill {index + 1} not winning.\n")

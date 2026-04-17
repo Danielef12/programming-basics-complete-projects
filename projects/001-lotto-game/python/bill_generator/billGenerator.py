@@ -64,11 +64,11 @@ class BillGenerator:
         """
         print("\nChoose a 'giocata' from the list below:\n")
         giocate_list: dict[str, int] = {
-            "ambata": 2,
-            "ambo": 2,
-            "terno": 3,
-            "quaterna": 4,
-            "cinquina": 5,
+            "Ambata": 1,
+            "Ambo": 2,
+            "Terno": 3,
+            "Quaterna": 4,
+            "Cinquina": 5,
         }
         keys: List[str] = list(giocate_list.keys())
 

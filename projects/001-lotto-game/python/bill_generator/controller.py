@@ -1,9 +1,11 @@
 import sys
-from typing import List
+from typing import List, Any
 
 from bill_generator.bill import Bill
-from bill_generator.bill_generator import BillGenerator
+from bill_generator.billGenerator import BillGenerator
 from bill_generator.user_interface import UserInterface
+from bill_generator.extraction import Extraction
+from bill_generator.winning_bill import WinningBill
 
 
 class Controller:
@@ -12,6 +14,10 @@ class Controller:
     def __init__(self):
         """Initializes the controller and the ticket generator."""
         self.bill_generator: BillGenerator = BillGenerator()
+        self.extraction = Extraction()
+        self.winning_bill: WinningBill
+
+
         self.bills: dict[int, Bill] = {}
 
     def how_many_bills(self) -> int:
@@ -39,7 +45,7 @@ class Controller:
             except ValueError:
                 print("Invalid input, insert only numbers.")
 
-    def how_many_numbers_for_bills(self, min_required: int) -> int:
+    def how_many_numbers_for_bills(self, min_required: int, max_required: int=10) -> int:
         """Asks the user how many numbers to generate for a ticket.
 
         Args:
@@ -47,19 +53,20 @@ class Controller:
 
         Returns:
             int: Number of numbers chosen by the user.
+            :param max_required:
         """
         while True:
             try:
                 if (
                     numbers := int(
                         input(
-                            f"How many numbers would you like to generate? (min {min_required}): "
+                            f"How many numbers would you like to generate? (min {min_required}, max {max_required}): "
                         )
                     )
-                ) >= min_required:
+                ) >= min_required and numbers <= max_required:
                     return numbers
 
-                print(f"You must insert at least {min_required} numbers.")
+                print(f"You must insert at least {min_required} numbers or {max_required} numbers.")
 
             except ValueError:
                 print("Invalid input, numbers only.")
@@ -77,6 +84,8 @@ class Controller:
             numbers: List[int] = self.bill_generator.get_numbers(numbers_in_bills)
             bill: Bill = Bill(giocata_name, ruota, numbers)
             self.bills[number] = bill
+            print(type(self.bills))
+
 
     def print_bills(self):
         """Prints all generated tickets."""
@@ -85,9 +94,32 @@ class Controller:
         for number, bill in enumerate(self.bills.values(), start=1):
             UserInterface.print_bill(number, bill.giocata, bill.ruota, bill.numbers)
 
+    def control_winning_bill(self) -> list[dict]:
+        """Checks all bills against the extraction and prints winning ones."""
+        results = []
+
+        for index, bill in self.bills.items():
+            winning_bill = WinningBill(bill, self.extraction.extractions)
+            is_winner = winning_bill.retrive_winning_bill()
+
+            results.append({
+                "index": index,
+                "bill": bill,
+                "is_winner": is_winner,
+                "winning_numbers": winning_bill.winning_numbers if is_winner else []
+            })
+        return results
+
     def run(self):
         """Runs the full program flow."""
         UserInterface.show_intro()
         UserInterface.show_description()
         self.create_bills()
         self.print_bills()
+        self.extraction.start_extraction()
+        self.extraction.print_extractions()
+        results = self.control_winning_bill()
+        UserInterface.print_winning_bill(results)
+
+
+
