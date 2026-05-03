@@ -1,0 +1,5 @@
+Ambata: 1
+Ambo: 2
+Terno: 3
+Quaterna: 4
+Cinquina: 5

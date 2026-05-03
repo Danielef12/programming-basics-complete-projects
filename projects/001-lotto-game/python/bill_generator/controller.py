@@ -9,22 +9,41 @@ from bill_generator.winning_bill import WinningBill
 
 
 class Controller:
-    """Controller class to manage ticket generation and display."""
+    """Coordinates the application flow for Lotto ticket generation.
 
-    def __init__(self):
-        """Initializes the controller and the ticket generator."""
-        self.bill_generator: BillGenerator = BillGenerator()
-        self.extraction = Extraction()
-        self.winning_bill: WinningBill
+    This class handles user interaction, ticket creation, number extraction,
+    and evaluation of winning tickets.
 
+    Attributes:
+        bill_generator (BillGenerator): Service used to generate ticket data.
+        extraction (Extraction): Service used to generate Lotto extractions.
+        winning_bill (WinningBill): Class used to evaluate tickets.
+        bills (dict[int, Bill]): Collection of generated tickets indexed by ID.
+    """
 
+    def __init__(self, bill_generator, extraction, winning_bill):
+        """Initializes the controller.
+
+        Args:
+            bill_generator (BillGenerator): Instance responsible for generating tickets.
+            extraction (Extraction): Instance responsible for generating extractions.
+            winning_bill (WinningBill): Class used to evaluate winning tickets.
+        """
+        self.winning_bill = winning_bill
+        self.extraction = extraction
+        self.bill_generator = bill_generator
         self.bills: dict[int, Bill] = {}
 
     def how_many_bills(self) -> int:
-        """Asks the user how many tickets to generate.
+        """Prompts the user to choose how many tickets to generate.
+
+        The user can select a number between 1 and 5, or 0 to exit.
 
         Returns:
             int: Number of tickets to generate.
+
+        Raises:
+            SystemExit: If the user chooses to exit (input = 0).
         """
         while True:
             try:
@@ -45,15 +64,20 @@ class Controller:
             except ValueError:
                 print("Invalid input, insert only numbers.")
 
-    def how_many_numbers_for_bills(self, min_required: int, max_required: int=10) -> int:
-        """Asks the user how many numbers to generate for a ticket.
+    def how_many_numbers_for_bills(
+        self, min_required: int, max_required: int = 10
+    ) -> int:
+        """Prompts the user to choose how many numbers to include in a ticket.
+
+        The number must be within the allowed range defined by the selected
+        bet type (giocata).
 
         Args:
-            min_required (int): Minimum number of numbers required for the selected play.
+            min_required (int): Minimum number of numbers required.
+            max_required (int, optional): Maximum allowed numbers. Defaults to 10.
 
         Returns:
-            int: Number of numbers chosen by the user.
-            :param max_required:
+            int: Number of numbers selected by the user.
         """
         while True:
             try:
@@ -66,13 +90,23 @@ class Controller:
                 ) >= min_required and numbers <= max_required:
                     return numbers
 
-                print(f"You must insert at least {min_required} numbers or {max_required} numbers.")
+                print(
+                    f"You must insert a number between {min_required} and {max_required}."
+                )
 
             except ValueError:
                 print("Invalid input, numbers only.")
 
     def create_bills(self) -> None:
-        """Generates all tickets requested by the user."""
+        """Generates all tickets requested by the user.
+
+        For each ticket, the user selects:
+        - bet type (giocata)
+        - number of values
+        - wheel (ruota)
+
+        The generated tickets are stored in `self.bills`.
+        """
         numbers_of_bills: int = self.how_many_bills()
 
         for number in range(numbers_of_bills):
@@ -82,36 +116,63 @@ class Controller:
             numbers_in_bills: int = self.how_many_numbers_for_bills(min_numbers)
             ruota: str = self.bill_generator.get_ruota()
             numbers: List[int] = self.bill_generator.get_numbers(numbers_in_bills)
+
             bill: Bill = Bill(giocata_name, ruota, numbers)
             self.bills[number] = bill
-            print(type(self.bills))
 
+    def print_bills(self) -> None:
+        """Prints all generated tickets.
 
-    def print_bills(self):
-        """Prints all generated tickets."""
+        If no tickets were generated, a message is displayed.
+        """
         if not self.bills:
             print("No bills were generated.")
+            return
+
         for number, bill in enumerate(self.bills.values(), start=1):
-            UserInterface.print_bill(number, bill.giocata, bill.ruota, bill.numbers)
+            UserInterface.print_bill(
+                number, bill.giocata, bill.ruota, bill.numbers
+            )
 
     def control_winning_bill(self) -> list[dict]:
-        """Checks all bills against the extraction and prints winning ones."""
+        """Evaluates all tickets against the extraction results.
+
+        Returns:
+            list[dict]: A list of dictionaries containing:
+                - index (int): Ticket index
+                - bill (Bill): The ticket object
+                - is_winner (bool): Whether the ticket is winning
+                - winning_numbers (list[int]): Matching numbers (if any)
+        """
         results = []
 
         for index, bill in self.bills.items():
             winning_bill = WinningBill(bill, self.extraction.extractions)
-            is_winner = winning_bill.retrive_winning_bill()
+            is_winner = winning_bill.retrieve_winning_bill()
 
-            results.append({
-                "index": index,
-                "bill": bill,
-                "is_winner": is_winner,
-                "winning_numbers": winning_bill.winning_numbers if is_winner else []
-            })
+            results.append(
+                {
+                    "index": index,
+                    "bill": bill,
+                    "is_winner": is_winner,
+                    "winning_numbers": (
+                        winning_bill.winning_numbers if is_winner else []
+                    ),
+                }
+            )
+
         return results
 
-    def run(self):
-        """Runs the full program flow."""
+    def run(self) -> None:
+        """Executes the full application workflow.
+
+        The flow includes:
+        - showing introduction and description
+        - generating tickets
+        - displaying tickets
+        - generating and displaying extractions
+        - evaluating and displaying winning tickets
+        """
         UserInterface.show_intro()
         UserInterface.show_description()
         self.create_bills()
@@ -120,6 +181,3 @@ class Controller:
         self.extraction.print_extractions()
         results = self.control_winning_bill()
         UserInterface.print_winning_bill(results)
-
-
-

@@ -1,55 +1,48 @@
 from bill_generator.extraction import Extraction
 from bill_generator.bill import Bill
+from bill_generator.rules import Giocate
 
 
 class WinningBill:
-    """Represents the evaluation of a Lotto ticket against extraction results.
+    """Evaluates whether a Lotto ticket is a winning one.
 
-        This class is responsible for checking whether a given ticket (`Bill`)
+    This class compares the numbers on a given ticket (`Bill`) with
+    the extracted numbers and determines if the ticket satisfies
+    the winning conditions based on the selected bet type.
 
-        is a winning one based on the extracted numbers.
-
-        """
-    GIOCATE_RULES = {
-        "Ambata": 1,
-        "Ambo": 2,
-        "Terno": 3,
-        "Quaterna": 4,
-        "Cinquina": 5,
-    }
+    Attributes:
+        bill (Bill): The Lotto ticket to evaluate.
+        extractions (Extraction): Object containing extraction results.
+        winning_numbers (list[int]): List of matched numbers between
+            the ticket and the extractions.
+    """
 
     def __init__(self, bill: Bill, extractions: Extraction):
         """Initializes a WinningBill instance.
 
-                Args:
-
-                    bill (Bill): The Lotto ticket to evaluate.
-
-                    extractions (Extraction): A dictionary-like object containing
-
-                        extracted numbers for each wheel.
-
-                """
+        Args:
+            bill (Bill): The Lotto ticket to evaluate.
+            extractions (Extraction): Object containing extracted numbers
+                for each wheel.
+        """
         self.bill = bill
         self.extractions = extractions
-        self.winning_numbers = []
+        self.winning_numbers: list[int] = []
 
     def retrieve_winning_bill(self) -> bool:
         """Determines whether the ticket is a winning one.
 
-                The method checks the extracted numbers against the numbers in the
+        If the ticket is played on all wheels ("Tutte"), the method checks
+        against every wheel. Otherwise, it checks only the selected wheel.
 
-                ticket. If the ticket is played on all wheels ("Tutte"), it compares
+        The ticket is considered winning if the number of matched numbers
+        is greater than or equal to the required amount defined by the
+        selected bet type (giocata).
 
-                against every wheel. Otherwise, it checks only the selected wheel.
-
-                Returns:
-
-                    bool: True if the number of matching numbers satisfies the rule
-
-                    for the selected type of bet (giocata), False otherwise.
-
-                """
+        Returns:
+            bool: True if the ticket is a winning one, False otherwise.
+        """
+        giocate_rules = Giocate("giocate.txt").get_giocata()
         ruota = self.bill.ruota
 
         if ruota == "Tutte":
@@ -59,21 +52,18 @@ class WinningBill:
             extracted_numbers = self.extractions.get(ruota, [])
             self._compare_numbers(extracted_numbers)
 
-        required = self.GIOCATE_RULES[self.bill.giocata]
+        required = giocate_rules[self.bill.giocata]
         return len(self.winning_numbers) >= required
 
-    def _compare_numbers(self, extracted_numbers: list[int]):
+    def _compare_numbers(self, extracted_numbers: list[int]) -> None:
         """Compares ticket numbers with extracted numbers.
 
-        Adds matching numbers to the `winning_numbers` list, avoiding duplicates.
+        Matching numbers are added to `winning_numbers`, avoiding duplicates.
 
         Args:
-
-            extracted_numbers (list[int]): List of numbers extracted for a
-
-            specific wheel.
-
-                """
+            extracted_numbers (list[int]): List of numbers extracted for
+                a specific wheel.
+        """
         for number in self.bill.numbers:
             if number in extracted_numbers and number not in self.winning_numbers:
                 self.winning_numbers.append(number)

@@ -1,19 +1,23 @@
 import random
-from typing import List
+from bill_generator.rules import Ruote, Giocate
 
 
 class BillGenerator:
-    """Class to generate numbers, wheels, and play selections."""
+    """Provides utility methods to generate Lotto ticket components.
+
+    This class includes methods for generating random numbers,
+    selecting a wheel, and choosing a bet type (giocata).
+    """
 
     @staticmethod
     def get_numbers(n_numbers: int) -> list[int]:
-        """Generates a list of unique random numbers between 1 and 90.
+        """Generates unique random numbers between 1 and 90.
 
         Args:
-            n_numbers (int): Number of numbers to generate.
+            n_numbers (int): Number of unique numbers to generate.
 
         Returns:
-            List[int]: List of generated numbers.
+            list[int]: List of generated unique numbers.
         """
         numbers: list[int] = []
         while len(numbers) < n_numbers:
@@ -24,60 +28,32 @@ class BillGenerator:
 
     @staticmethod
     def get_ruota() -> str:
-        """Displays available wheels and allows the user to select one.
+        """Prompts the user to select a Lotto wheel.
+
+        Displays the available wheels and returns the selected one.
 
         Returns:
-            str: Wheel selected by the user.
+            str: The wheel selected by the user.
         """
+        ruote = Ruote("ruote.txt")
         print("\nChoose a 'ruota' from the list below:\n")
-        ruote: List[str] = [
-            "Bari",
-            "Cagliari",
-            "Firenze",
-            "Genova",
-            "Milano",
-            "Napoli",
-            "Palermo",
-            "Roma",
-            "Torino",
-            "Venezia",
-            "Tutte",
-        ]
-
-        while True:
-            for i, route in enumerate(ruote, start=1):
-                print(f"{i}. {route}")
-
-            if (choice := input("Select a route: ")).isdigit():
-                choice = int(choice)
-                if 1 <= choice <= len(ruote):
-                    return ruote[choice - 1]
-
-            print("Invalid 'ruota', try again.\n")
+        ruote.print_ruote()
+        selection = ruote.select_ruote()
+        return selection
 
     @staticmethod
     def giocata() -> tuple[str, int] | None:
-        """Displays the available types of play and allows selection.
+        """Prompts the user to select a bet type (giocata).
+
+        Displays the available bet types and returns the selected one
+        along with its associated rule (minimum required matches).
 
         Returns:
-            Tuple[str, int]: Name of the play and minimum number of numbers required.
+            tuple[str, int] | None: A tuple containing the name of the
+            selected bet and its required number of matches. Returns
+            None if no valid selection is made.
         """
+        giocate = Giocate("giocate.txt")
         print("\nChoose a 'giocata' from the list below:\n")
-        giocate_list: dict[str, int] = {
-            "Ambata": 1,
-            "Ambo": 2,
-            "Terno": 3,
-            "Quaterna": 4,
-            "Cinquina": 5,
-        }
-        keys: List[str] = list(giocate_list.keys())
-
-        for i, play in enumerate(keys, start=1):
-            print(f"{i}. {play}")
-
-        while (choice := input("Select a 'giocata': ")) is not None:
-            if choice.isdigit() and 1 <= int(choice) <= len(keys):
-                selected = keys[int(choice) - 1]
-                return selected, giocate_list[selected]
-            print("Invalid choice, select a number from the list.\n")
-        return None
+        giocate.print_giocata()
+        return giocate.select_giocata()
