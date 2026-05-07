@@ -7,7 +7,7 @@ class Bill:
     numbers (List[int]): Numbers generated for the ticket.
     """
 
-    def __init__(self, giocata: str, ruota: str, numbers: list[int]):
+    def __init__(self, giocata: str, ruota: str, numbers: list[int], puntata: float = 0.5):
         """Initializes a Lotto bet slip.
 
         Args:
@@ -18,6 +18,7 @@ class Bill:
         self.giocata = giocata
         self.ruota = ruota
         self.numbers = numbers
+        self.puntata = puntata
 
     def __str__(self):
         """Returns a textual representation of the ticket.
@@ -25,4 +26,4 @@ class Bill:
         Returns:
             str: String containing the type of giocata, numbers, and ruota.
         """
-        return f"{self.giocata} {self.ruota} {self.numbers} "
+        return f"{self.giocata} {self.ruota} {self.numbers} {self.puntata} "

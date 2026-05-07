@@ -1,5 +1,5 @@
-Ambata: 1
-Ambo: 2
-Terno: 3
-Quaterna: 4
-Cinquina: 5
+Ambata: 1: 55
+Ambo: 2: 250
+Terno: 3: 4500
+Quaterna: 4: 120000
+Cinquina: 5: 6000000

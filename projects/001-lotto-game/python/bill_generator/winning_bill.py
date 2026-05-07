@@ -52,7 +52,7 @@ class WinningBill:
             extracted_numbers = self.extractions.get(ruota, [])
             self._compare_numbers(extracted_numbers)
 
-        required = giocate_rules[self.bill.giocata]
+        required = giocate_rules[self.bill.giocata]["min_number"]
         return len(self.winning_numbers) >= required
 
     def _compare_numbers(self, extracted_numbers: list[int]) -> None:

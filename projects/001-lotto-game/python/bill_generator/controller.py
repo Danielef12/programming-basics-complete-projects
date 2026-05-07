@@ -6,6 +6,7 @@ from bill_generator.billGenerator import BillGenerator
 from bill_generator.user_interface import UserInterface
 from bill_generator.extraction import Extraction
 from bill_generator.winning_bill import WinningBill
+from bill_generator.calculate_win_prize import CalculateWinPrize
 
 
 class Controller:
@@ -104,6 +105,7 @@ class Controller:
         - bet type (giocata)
         - number of values
         - wheel (ruota)
+        - bet (puntata)
 
         The generated tickets are stored in `self.bills`.
         """
@@ -116,8 +118,8 @@ class Controller:
             numbers_in_bills: int = self.how_many_numbers_for_bills(min_numbers)
             ruota: str = self.bill_generator.get_ruota()
             numbers: List[int] = self.bill_generator.get_numbers(numbers_in_bills)
-
-            bill: Bill = Bill(giocata_name, ruota, numbers)
+            puntata: float = self.bill_generator.puntata()
+            bill: Bill = Bill(giocata_name, ruota, numbers, puntata)
             self.bills[number] = bill
 
     def print_bills(self) -> None:
@@ -131,7 +133,7 @@ class Controller:
 
         for number, bill in enumerate(self.bills.values(), start=1):
             UserInterface.print_bill(
-                number, bill.giocata, bill.ruota, bill.numbers
+                number, bill.giocata, bill.ruota, bill.numbers, bill.puntata
             )
 
     def control_winning_bill(self) -> list[dict]:
@@ -143,12 +145,18 @@ class Controller:
                 - bill (Bill): The ticket object
                 - is_winner (bool): Whether the ticket is winning
                 - winning_numbers (list[int]): Matching numbers (if any)
+                - payout (float): Payout of the ticket
         """
         results = []
 
         for index, bill in self.bills.items():
             winning_bill = WinningBill(bill, self.extraction.extractions)
             is_winner = winning_bill.retrieve_winning_bill()
+
+            payout:float = 0.0
+            if is_winner:
+                payout = CalculateWinPrize(bill, winning_bill).payout
+
 
             results.append(
                 {
@@ -158,6 +166,7 @@ class Controller:
                     "winning_numbers": (
                         winning_bill.winning_numbers if is_winner else []
                     ),
+                    "payout": payout,
                 }
             )
 

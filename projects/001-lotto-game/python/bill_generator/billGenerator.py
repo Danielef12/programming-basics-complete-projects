@@ -57,3 +57,14 @@ class BillGenerator:
         print("\nChoose a 'giocata' from the list below:\n")
         giocate.print_giocata()
         return giocate.select_giocata()
+
+    @staticmethod
+    def puntata() -> float:
+        """Prompts the user to select a bet type (puntata)."""
+        while True:
+            puntata = float(input("\nEnter a bet amount (puntata): "))
+            if puntata > 0 and puntata % 0.5 == 0:
+                return puntata
+            else:
+                print("\nPuntata must be greater than 0 and multiple of 0.5.")
+

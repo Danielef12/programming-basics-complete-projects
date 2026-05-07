@@ -15,19 +15,21 @@ class UserInterface:
 
     @staticmethod
     def print_bill(
-        bill_number: int, giocata: str, ruota: str, numbers: List[int]
+        bill_number: int, giocata: str, ruota: str, numbers: List[int], puntata: str
     ) -> None:
         """Prints a ticket in a dynamic centered table.
 
         Args:
+            puntata:
             bill_number (int): Number of the generated ticket.
             giocata (str): Type of play.
             ruota (str): Selected wheel.
             numbers (List[int]): Generated numbers for the ticket.
+            puntata (str): Bet originally in float format but converted in string format.
         """
         numbers_str: str = "  ".join(str(n) for n in numbers)
-        headers: List[str] = ["Bill", "Giocata", "Ruota", "Generate Numbers"]
-        row: List[str] = [f"Bill {bill_number}", giocata, ruota, numbers_str]
+        headers: List[str] = ["Bill", "Giocata", "Ruota", "Generate Numbers", "Puntata"]
+        row: List[str] = [f"Bill {bill_number}", giocata, ruota, numbers_str, str(puntata)]
 
         col_widths: List[int] = [
             max(len(headers[i]), len(str(row[i]))) + 2 for i in range(len(headers))
@@ -75,6 +77,7 @@ class UserInterface:
                     f"\nRuota: {bill.ruota}"
                     f"\nNumbers played: {bill.numbers}"
                     f"\nWinning numbers: {r['winning_numbers']}\n"
+                    f"\nPayout: {r['payout']:.2f}€\n"
                 )
             else:
                 print(f"Bill {index + 1} not winning.\n")

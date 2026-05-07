@@ -103,29 +103,70 @@ class Giocate:
             filename (str): Path to the file containing bet types.
         """
         self.filename = filename
-        self._giocata: dict[str, int] = {}
+        self._giocata: dict[str, dict] = {}
         self._load_data()
 
     def _load_data(self) -> None:
-        """Loads bet types and their values from the file.
+        """Loads giocata rules from the configuration file.
 
-        Expected file format:
-            key:value
+            Expected file format:
 
-        Raises:
-            FileNotFoundError: If the specified file does not exist.
-        """
+                giocata:min_number:quota
+
+            Example:
+
+                ambo:2:250
+
+                terno:3:4500
+
+            Each line is parsed and stored inside the `_giocata`
+
+            dictionary using the following structure:
+
+                {
+
+                    "ambo": {
+
+                        "min_number": 2,
+
+                        "quota": 250
+
+                    }
+
+                }
+
+            Raises:
+
+                FileNotFoundError:
+
+                    If the specified file does not exist.
+
+                ValueError:
+
+                    If a line has an invalid format or contains
+
+                    non-numeric values where integers are expected.
+
+            """
         try:
             with open(self.filename, 'r', encoding='utf-8') as file:
                 for line in file:
                     line = line.strip()
-                    if ":" in line:
-                        key, value = line.split(":", 1)
-                        self._giocata[key.strip()] = int(value.strip())
+                    if not line:
+                        continue
+                    try:
+                        name, min_number, quota = line.split(":", 2)
+                        self._giocata[name] = {
+                            "min_number": int(min_number),
+                            "quota": int(quota)
+                        }
+                    except ValueError:
+                        raise ValueError(f"Invalid format: {line}")
         except FileNotFoundError:
             raise FileNotFoundError(f"File {self.filename} not found.")
 
-    def get_giocata(self) -> dict[str, int]:
+
+    def get_giocata(self) -> dict[str, dict]:
         """Returns all available bet types.
 
         Returns:
@@ -133,10 +174,26 @@ class Giocate:
         """
         return self._giocata
 
+
+    def _get_min_numbers(self, name: str) -> int:
+        """Returns the minimum number of numbers available for a given bet.
+        Args:
+            name(str): the bet type name.
+
+        Return:
+            int: Minimum number required for a given bet.
+        """
+        return self._giocata[name]["min_number"]
+
+    def _get_quota(self, name: str) -> int:
+        """Returns the payout multiplier for a given bet."""
+        return self._giocata[name]["quota"]
+
     def print_giocata(self) -> None:
         """Prints all available bet types as a numbered list."""
         for i, giocata in enumerate(self._giocata, start=1):
             print(f"{i}. {giocata}")
+
 
     def select_giocata(self) -> tuple[str, int]:
         """Prompts the user to select a bet type.
@@ -148,7 +205,7 @@ class Giocate:
         keys = list(self._giocata.keys())
         index = Utility.select_from_list(keys, "Select a giocata: ")
         selected = keys[index]
-        return selected, self._giocata[selected]
+        return selected, self._giocata[selected]["min_number"]
 
 
 
