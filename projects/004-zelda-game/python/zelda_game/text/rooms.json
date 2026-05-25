@@ -1,0 +1,97 @@
+{
+  "rooms": {
+    "1": {
+      "description": "A cold shiver runs down your spine. You feel nervous, surrounded by dark paintings and dust; hanging torches mark this gloomy scene. The castle exit is to the WEST.",
+      "north": null,
+      "south": 4,
+      "east": 2,
+      "west": "exit",
+      "items": [],
+      "monster": null
+    },
+    "2": {
+      "description": "A large hall with large statues depicting deities unknown to you.",
+      "north": null,
+      "south": 5,
+      "east": 3,
+      "west": 1,
+      "items": [{"name": "golden egg", "type": "treasure", "value": 500000, "target": null}],
+      "monster": null
+    },
+    "3": {
+      "description": "A long array of gleaming armor gleams in the moonlight streaming in from a window.",
+      "north": null,
+      "south": null,
+      "east": null,
+      "west": 2,
+      "items": [
+        {
+          "name": "shield", "type": "weapon", "value":  0, "target": "Medusa"
+        }
+      ],
+      "monster": null
+    },
+    "4": {
+      "description": "A pile of treasures that would distract anyone from their every thought.",
+      "north": 1,
+      "south": null,
+      "east": null,
+      "west": null,
+      "items": [
+        {
+          "name": "golden chalice", "type": "treasure", "value": 500000, "target": null
+        }
+      ],
+      "monster":null
+    },
+    "5": {
+      "description": "Several stone statues of all ages and sexes fill this gloomy chamber. I wonder who they depict.",
+      "north": 2,
+      "south": null,
+      "east": 6,
+      "west": null,
+      "items": [],
+      "monster":{
+        "name": "Medusa", "weapon_needed": "shield"
+      }
+    },
+    "6": {
+      "description": "An open coffin stands in the center of the room, flanked by enormous windows.",
+      "north": null,
+      "south": null,
+      "east": null,
+      "west": 5,
+      "items": [],
+      "monster":{
+        "name": "Dracula", "weapon_needed": "silver dagger"
+      }
+    },
+    "7": {
+      "description": "At first glance, it looks like the room of a sword and dagger collector.",
+      "north": null,
+      "south": null,
+      "east": 8,
+      "west": null,
+      "items": [{"name": "silver dagger","type": "weapon","value": 0,"target": "Dracula"}],
+      "monster":null
+    },
+    "8": {
+      "description": "A library crammed with books and manuscripts.",
+      "north": null,
+      "south": null,
+      "east": null,
+      "west": 7,
+      "items": [{"name":  "demonstration problem p=np", "type": "treasure","value": 1000000, "target": null}],
+      "monster":null
+    },
+    "9": {
+      "description": "After endless stairs, the castle tower, a room that looks like a bedroom, chained in a corner you can glimpse a silhouette...",
+      "north": null,
+      "south": null,
+      "east": null,
+      "west": null,
+      "items": [{"name": "princess", "type": "special", "value":  0}],
+      "monster": null
+    }
+  }
+}
